@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/admin-layout :: admin-layout(pageTitle=${pageTitle}, content=~{::content})}">
+<body>
+<th:block th:fragment="content">
+    <h1 class="h3 mb-2 text-gray-800">Gestión de Inventario</h1>
+    <p class="mb-4">Consulta el stock actual de todos los productos y accede a su historial de movimientos.</p>
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Stock de Productos</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Stock Actual</th>
+                            <th>Última Actualización</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${inventario}">
+                            <td th:text="${item.productoNombre}"></td>
+                            <td th:text="${item.productoCategoria}"></td>
+                            <td>
+                                <span class="font-weight-bold" 
+                                      th:text="${item.cantidadActual}"
+                                      th:classappend="${item.cantidadActual <= 5 ? 'text-danger' : (item.cantidadActual <= 10 ? 'text-warning' : '')}">
+                                </span>
+                            </td>
+                            <td th:text="${item.fechaUltimaActualizacion != null ? #temporals.format(item.fechaUltimaActualizacion, 'dd-MMM-yyyy hh:mm a') : 'N/A'}"></td>
+                            <td>
+                                <a th:href="@{/inventario/historial/{id}(id=${item.productoId})}" class="btn btn-info btn-sm" title="Ver Historial de Movimientos">
+                                    <i class="fas fa-history"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

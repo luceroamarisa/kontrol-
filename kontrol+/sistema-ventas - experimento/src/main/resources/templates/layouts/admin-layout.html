@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="admin-layout(pageTitle, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title th:text="${pageTitle ?: 'Kontrol+'}">Kontrol+</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.5.2/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/5.15.3/css/all.min.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        /* Variables */
+        :root {
+            --sidebar-width: 260px; --sidebar-bg-color: #4a43c9; --sidebar-link-color: #bac0f7;
+            --sidebar-link-hover-color: #ffffff; --sidebar-link-active-color: #ffffff;
+            --sidebar-link-active-bg: #5e56d8; --topbar-height: 70px; --topbar-bg-color: #ffffff;
+            --content-bg-color: #f8f9fc; --text-muted-light: #b7b9cc;
+        }
+        /* Base */
+        body { font-family: 'Nunito', sans-serif; background-color: var(--content-bg-color); margin: 0; padding: 0; font-size: 0.9rem; }
+        .admin-wrapper { display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: var(--sidebar-width); background-color: var(--sidebar-bg-color); color: var(--sidebar-link-color);
+            position: fixed; top: 0; left: 0; height: 100%; padding-top: 0; overflow-y: auto; z-index: 1000;
+            transition: width 0.3s ease;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+        .admin-sidebar .sidebar-header {
+            height: var(--topbar-height);
+            display: flex;
+            align-items: center;
+            justify-content: center; /* Centra el contenido */
+            padding: 0 1rem; /* Ajusta padding si es necesario */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Estilo para el texto del logo */
+        .admin-sidebar .sidebar-header .logo-text {
+            color: #ffffff; font-size: 1.6rem; font-weight: 700;
+            text-decoration: none; letter-spacing: 1px; transition: color 0.2s;
+        }
+        .admin-sidebar .sidebar-header .logo-text:hover {
+             text-decoration: none;
+             color: #f0f0f0;
+        }
+
+
+        .admin-sidebar .nav { padding-top: 1rem; }
+        .admin-sidebar .nav-item { margin-bottom: 1px; }
+
+        /* Sidebar Links */
+        .admin-sidebar .nav-link {
+            color: var(--sidebar-link-color); padding: 0.9rem 1.5rem; display: flex; align-items: center; font-size: 0.9rem;
+            border-left: 4px solid transparent; position: relative;
+            transition: all 0.25s ease-in-out, transform 0.15s ease-out;
+        }
+        .admin-sidebar .nav-link i.nav-icon { margin-right: 12px; width: 20px; text-align: center; font-size: 1.05em; opacity: 0.8; transition: opacity 0.25s; }
+
+        .admin-sidebar .nav-link:hover {
+            color: var(--sidebar-link-hover-color);
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        .admin-sidebar .nav-link.active {
+            color: var(--sidebar-link-active-color);
+            background-color: var(--sidebar-link-active-bg);
+            border-left-color: #ffffff;
+            font-weight: 600;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        .admin-sidebar .nav-link:hover i.nav-icon, .admin-sidebar .nav-link.active i.nav-icon { opacity: 1; }
+
+        .nav-separator { margin: 1rem 1.5rem 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+
+        /* Submenu */
+        .submenu {
+            display: none; list-style: none; padding: 0.5rem 0 0.5rem 1rem;
+            background-color: rgba(0,0,0,0.15);
+        }
+        .submenu .nav-link { padding-left: 2.5rem; font-size: 0.85rem; border-left: 4px solid transparent; }
+        .submenu .nav-link i.nav-icon { font-size: 0.9em; width: 18px; }
+        .submenu .nav-link.active { font-weight: bold; color: #fff; background-color: rgba(255, 255, 255, 0.1); border-left-color: #fff; }
+
+        /* Submenu Arrow */
+        .nav-link.has-submenu::after {
+            content: '\f105'; font-family: 'Font Awesome 5 Free'; font-weight: 900;
+            position: absolute; right: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        .nav-link.has-submenu.open::after {
+            transform: rotate(90deg);
+        }
+        .nav-item.active > .has-submenu {
+            color: var(--sidebar-link-active-color); background-color: var(--sidebar-link-active-bg); font-weight: 600;
+        }
+
+        /* Main Content and Topbar */
+        .admin-main-content { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); padding-top: var(--topbar-height); transition: margin-left 0.3s ease, width 0.3s ease; display: flex; flex-direction: column; min-height: 100vh; }
+        .admin-topbar { background-color: var(--topbar-bg-color); height: var(--topbar-height); position: fixed; top: 0; left: var(--sidebar-width); right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.07); z-index: 999; transition: left 0.3s ease; }
+        .admin-content-inner { flex-grow: 1; padding: 2rem; }
+        .admin-footer { padding: 1.5rem 2rem; background-color: #ffffff; text-align: center; font-size: 0.85rem; color: #858796; margin-top: auto; border-top: 1px solid #e3e6f0; }
+
+        /* User Info Dropdown */
+        .admin-topbar .user-info { display: flex; align-items: center; } /* Contenedor flex */
+        .admin-topbar .user-info .nav-item { list-style: none; /* Quita bullets si navbar-nav los añade */ }
+        .admin-topbar .user-info .dropdown-toggle { display: flex; align-items: center; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; position: relative; top: -2px; }
+        .dropdown-menu.animated--grow-in { transform-origin: top right; animation: growIn 0.3s ease-in-out; }
+        @keyframes growIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        /* Estilo para el temporizador */
+         #demo-timer-display { font-weight: 600; color: #e74a3b; align-self: center; /* Centrar verticalmente */ }
+    </style>
+</head>
+<body>
+
+<div class="admin-wrapper">
+    <nav class="admin-sidebar">
+        <div class="sidebar-header">
+            <a th:href="@{/dashboard}" class="logo-text">Kontrol+</a>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" th:href="@{/dashboard}" th:classappend="${(request.requestURI == '/dashboard' or request.requestURI == '/') ? 'active' : ''}"><i class="fas fa-home nav-icon"></i> <span>Dashboard</span></a></li>
+            <li class="nav-item" sec:authorize="hasAnyRole('ROLE_ADMIN', 'ROLE_VENDEDOR')"><a class="nav-link" th:href="@{/pos}" th:classappend="${request.requestURI.startsWith('/pos') ? 'active' : ''}"><i class="fas fa-cash-register nav-icon"></i> <span>Terminal POS</span></a></li>
+            <li class="nav-separator"></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/ventas}" th:classappend="${request.requestURI.startsWith('/ventas') ? 'active' : ''}"><i class="fas fa-shopping-cart nav-icon"></i> <span>Ventas</span></a></li>
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/cuentas-por-cobrar}" th:classappend="${request.requestURI.startsWith('/cuentas-por-cobrar') ? 'active' : ''}"><i class="fas fa-file-invoice-dollar nav-icon"></i> <span>Cuentas por Cobrar</span></a></li>
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/cuentas-por-pagar}" th:classappend="${request.requestURI.startsWith('/cuentas-por-pagar') ? 'active' : ''}"><i class="fas fa-receipt nav-icon"></i> <span>Cuentas por Pagar</span></a></li>
+            <li class="nav-separator"></li>
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/compras}" th:classappend="${request.requestURI.startsWith('/compras') ? 'active' : ''}"><i class="fas fa-dolly nav-icon"></i> <span>Compras</span></a></li>
+            <li class="nav-item menu-gestion-stock" sec:authorize="hasRole('ROLE_ADMIN')">
+                <a href="#" class="nav-link has-submenu"><i class="fas fa-box-open nav-icon"></i> <span>Gestión de Stock</span></a>
+                <ul class="submenu">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/productos}" th:classappend="${request.requestURI.startsWith('/productos') ? 'active' : ''}"><i class="fas fa-tag nav-icon"></i> <span>Productos</span></a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/inventario}" th:classappend="${request.requestURI.startsWith('/inventario') ? 'active' : ''}"><i class="fas fa-boxes nav-icon"></i> <span>Inventario</span></a></li>
+                </ul>
+            </li>
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/clientes}" th:classappend="${request.requestURI.startsWith('/clientes') ? 'active' : ''}"><i class="fas fa-address-book nav-icon"></i> <span>Clientes</span></a></li>
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/proveedores}" th:classappend="${request.requestURI.startsWith('/proveedores') ? 'active' : ''}"><i class="fas fa-truck-loading nav-icon"></i> <span>Proveedores</span></a></li>
+            <li class="nav-item" sec:authorize="isAuthenticated()"><a class="nav-link" th:href="@{/devoluciones}" th:classappend="${request.requestURI.startsWith('/devoluciones') ? 'active' : ''}"><i class="fas fa-undo-alt nav-icon"></i> <span>Devoluciones</span></a></li>
+            <li class="nav-separator"></li>
+            <li class="nav-item menu-reportes" sec:authorize="hasRole('ROLE_ADMIN')">
+                <a href="#" class="nav-link has-submenu"><i class="fas fa-chart-pie nav-icon"></i> <span>Análisis y Reportes</span></a>
+                <ul class="submenu">
+                    <li class="nav-item"> <a class="nav-link" th:href="@{/reportes}" th:classappend="${request.requestURI.startsWith('/reportes') ? 'active' : ''}"> <i class="fas fa-chart-bar nav-icon"></i> <span>Reportes</span> </a> </li>
+                    <li class="nav-item"> <a class="nav-link" th:href="@{/prediccion}" th:classappend="${request.requestURI == '/prediccion' ? 'active' : ''}"> <i class="fas fa-chart-line nav-icon"></i> <span>Predicción Ventas</span> </a> </li>
+                    <li class="nav-item"> <a class="nav-link" th:href="@{/prediccion/inventario}" th:classappend="${request.requestURI.startsWith('/prediccion/inventario') ? 'active' : ''}"> <i class="fas fa-cubes nav-icon"></i> <span>Pred. Inventario (Java)</span> </a> </li>
+                    <li class="nav-item"> <a class="nav-link" th:href="@{/prediccion/agotamiento}" th:classappend="${request.requestURI.startsWith('/prediccion/agotamiento') ? 'active' : ''}"> <i class="fas fa-box-open nav-icon"></i> <span>Pred. Agotamiento (Py)</span> </a> </li>
+                </ul>
+            </li>
+            <li class="nav-separator"></li>
+            <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')"><a class="nav-link" th:href="@{/admin/usuarios}" th:classappend="${request.requestURI.startsWith('/admin/usuarios') ? 'active' : ''}"><i class="fas fa-users-cog nav-icon"></i> <span>Usuarios</span></a></li>
+            <li class="nav-item" sec:authorize="hasRole('ROLE_ADMIN')"><a class="nav-link" th:href="@{/configuraciones}" th:classappend="${request.requestURI.startsWith('/configuraciones') ? 'active' : ''}"><i class="fas fa-cogs nav-icon"></i> <span>Configuraciones</span></a></li>
+        </ul>
+    </nav>
+
+    <div class="admin-main-content">
+        <nav class="admin-topbar">
+
+             <div id="demo-timer-display" style="display: none; margin-left: auto; margin-right: 1.5rem;">
+                 <i class="fas fa-stopwatch mr-1"></i> Demo termina en: <span id="demo-timer-countdown">--:--:--</span>
+             </div>
+             <ul class="navbar-nav ml-0 user-info"> <li class="nav-item dropdown no-arrow">
+                    <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="mr-2 d-none d-lg-inline text-gray-600 small" th:text="${#locale.country == 'CO'} ? 'Español (COP)' : 'English (USD)'"></span>
+                        <i class="fas fa-globe"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="languageDropdown">
+                        <a class="dropdown-item" th:href="@{''(lang='es-CO')}">🇨🇴 Español (COP)</a>
+                        <a class="dropdown-item" th:href="@{''(lang='en-US')}">🇺🇸 English (USD)</a>
+                    </div>
+                </li>
+
+                <div class="topbar-divider d-none d-sm-block" style="width: 0; border-right: 1px solid #e3e6f0; height: 40px; margin: auto 1rem;"></div>
+
+                <li class="nav-item dropdown no-arrow">
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdownAdminLayout" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="mr-2 d-none d-lg-inline text-gray-600 small" sec:authorize="isAuthenticated()" th:text="'Hi, ' + ${adminUsername ?: #authentication.name}"></span>
+                        <img class="user-avatar" th:src="@{https://placehold.co/60x60/4A43C9/FFFFFF/?text=A}" alt="User Avatar">
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdownAdminLayout">
+                        <a class="dropdown-item" href="#"><i class="fas fa-user fa-sm fa-fw mr-2"></i> <span th:text="#{topbar.perfil}"></span></a>
+                        <a class="dropdown-item" th:href="@{/configuraciones}"><i class="fas fa-cogs fa-sm fa-fw mr-2"></i> <span th:text="#{topbar.configuracion}"></span></a>
+                        <div class="dropdown-divider"></div>
+                        <form th:action="@{/logout}" method="post" class="d-block">
+                            <button type="submit" class="dropdown-item" style="border:none; background:none; cursor:pointer; width:100%; text-align:left;">
+                                <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2"></i> <span th:text="#{topbar.cerrar_sesion}"></span>
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="admin-content-inner">
+            <th:block th:replace="${content}"></th:block>
+        </div>
+
+        <footer class="admin-footer">
+            <div class="container my-auto">
+                <div class="copyright text-center my-auto">
+                    <span>Copyright &copy; Tu Sistema de Ventas <span th:text="${#dates.year(#dates.createNow())}"></span></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.5.1/jquery.min.js}"></script>
+<script th:src="@{/webjars/popper.js/1.16.0/umd/popper.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.5.2/js/bootstrap.min.js}"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+<script>
+    // ... (Tu script de Toastr/WebSockets) ...
+</script>
+
+<script>
+    // ... (Tu script para abrir/cerrar submenús) ...
+</script>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+    document.addEventListener('DOMContentLoaded', function() {
+        const principal = /*[[${#authentication.principal}]]*/ null;
+        let expiryTimeISO = null;
+        let isDemo = false;
+
+        // Comprueba si el objeto principal existe, es un objeto, tiene la propiedad 'demoUser' y es true
+        if (principal && typeof principal === 'object' && principal.hasOwnProperty('demoUser') && principal.demoUser === true) {
+             isDemo = true;
+             // Obtiene la fecha de expiración (Thymeleaf la convierte a String ISO)
+             expiryTimeISO = principal.demoExpiryTime;
+             console.log("Usuario Demo detectado. Expiración:", expiryTimeISO); // Log para depurar
+        } else {
+             console.log("Usuario no es demo o no se pudo obtener principal."); // Log para depurar
+        }
+
+        if (isDemo && expiryTimeISO) {
+            const timerDisplay = document.getElementById('demo-timer-display');
+            const countdownElement = document.getElementById('demo-timer-countdown');
+
+            if (timerDisplay && countdownElement) {
+                timerDisplay.style.display = 'block'; // Mostrar el temporizador
+
+                try {
+                    const expiryDate = new Date(expiryTimeISO);
+                    if (isNaN(expiryDate)) { // Comprueba si la fecha es válida
+                         console.error("Error: La fecha de expiración no es válida:", expiryTimeISO);
+                         timerDisplay.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i> Error al cargar tiempo demo';
+                         return; // Detiene si la fecha no es válida
+                    }
+
+
+                    const intervalId = setInterval(function() {
+                        const now = new Date();
+                        const remainingTime = expiryDate.getTime() - now.getTime();
+
+                        if (remainingTime <= 0) {
+                            countdownElement.textContent = "00:00:00";
+                            timerDisplay.style.color = '#dc3545';
+                            timerDisplay.innerHTML = '<i class="fas fa-hourglass-end mr-1"></i> Sesión Demo Expirada';
+                            clearInterval(intervalId);
+                            // Podríamos forzar logout aquí con JS, pero el filtro backend es más seguro
+                            // window.location.href = '/logout';
+                        } else {
+                            const hours = Math.floor((remainingTime % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                            const minutes = Math.floor((remainingTime % (1000 * 60 * 60)) / (1000 * 60));
+                            const seconds = Math.floor((remainingTime % (1000 * 60)) / 1000);
+
+                            const formattedTime =
+                                String(hours).padStart(2, '0') + ":" +
+                                String(minutes).padStart(2, '0') + ":" +
+                                String(seconds).padStart(2, '0');
+
+                            countdownElement.textContent = formattedTime;
+                        }
+                    }, 1000);
+                } catch (e) {
+                     console.error("Error al procesar la fecha de expiración:", e);
+                     timerDisplay.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i> Error al cargar tiempo demo';
+                     timerDisplay.style.display = 'block';
+                }
+            } else {
+                 console.error("No se encontraron los elementos del temporizador en el DOM.");
+            }
+        }
+    });
+/*]]>*/
+</script>
+<th:block layout:fragment="page-scripts"></th:block>
+
+</body>
+</html>

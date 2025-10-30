@@ -1,0 +1,2 @@
+C:\Users\jseba\OneDrive\Desktop\sistema-ventas-ml
+python app.py

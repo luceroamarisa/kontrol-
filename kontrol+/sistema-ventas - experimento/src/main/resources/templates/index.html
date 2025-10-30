@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontrol+ | Optimiza tu Inventario</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        /* --- ESTILOS GENERALES Y PROFESIONALES --- */
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; margin: 0; padding: 0; background-color: #fff; color: #333; line-height: 1.6; }
+
+        /* Navbar */
+        .navbar { display: flex; justify-content: space-between; padding: 1rem 3rem; background: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); align-items: center; position: sticky; top: 0; z-index: 999; }
+        .navbar .logo img { height: 55px; }
+        .navbar .nav-actions a, .navbar .nav-actions button { margin-left: 0.5rem; text-decoration: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; }
+        .nav-actions .btn-login { color: #0d6efd; background: none; border: 1px solid #0d6efd; }
+        .nav-actions .btn-login:hover { background-color: #0d6efd; color: white; }
+
+        /* Hero Section */
+        .hero { text-align: center; padding: 6rem 2rem; background-color: #fff; }
+        .hero h1 { font-size: 3.5rem; font-weight: 700; color: #212529; margin-bottom: 1rem; }
+        .hero p { font-size: 1.15rem; color: #555; max-width: 600px; margin: 0 auto 2.5rem auto; line-height: 1.7; }
+        .hero .btn-primary { background-color: #0d6efd; color: white; padding: 0.85rem 1.75rem; border-radius: 8px; margin: 0.5rem; border: none; cursor: pointer; font-size: 1.05rem; font-weight: 500; font-family: 'Poppins', sans-serif; transition: all 0.3s ease; }
+        .hero .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(13, 110, 253, 0.3); }
+        .hero .btn-secondary { background-color: white; color: #333; border: 1px solid #ccc; padding: 0.85rem 1.75rem; border-radius: 8px; text-decoration: none; font-size: 1.05rem; font-weight: 500; margin: 0.5rem; transition: all 0.3s ease; }
+        .hero .btn-secondary:hover { transform: translateY(-3px); border-color: #333; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); }
+
+        /* Secciones de Contenido (Base) */
+        .content-section { padding: 5rem 2rem; }
+        .content-section.bg-light { background-color: #f9fafb; }
+        .content-section h2 { text-align: center; font-size: 2.5rem; font-weight: 600; color: #212529; margin-bottom: 1rem; }
+        .section-subtitle { text-align: center; font-size: 1.1rem; color: #555; max-width: 700px; margin: 0 auto 3.5rem auto; line-height: 1.6; }
+
+        /* Grid de Características */
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem; max-width: 1100px; margin: 0 auto; }
+        .feature-item { background-color: #fff; padding: 2.5rem 2rem; border-radius: 10px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.07); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .feature-item:hover { transform: translateY(-8px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); }
+        .feature-icon { font-size: 2.5rem; color: #4a43c9; margin-bottom: 1.5rem; display: inline-flex; align-items: center; justify-content: center; width: 70px; height: 70px; background-color: #e9e7ff; border-radius: 50%; }
+        .feature-item h3 { font-size: 1.3rem; font-weight: 600; color: #333; margin-bottom: 0.8rem; }
+        .feature-item p { font-size: 0.95rem; color: #555; line-height: 1.6; }
+
+        /* Estilos para Precios */
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1100px; margin: 3rem auto 0 auto; }
+        .pricing-plan { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 2.5rem; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .pricing-plan.featured { border-top: 5px solid #0d6efd; transform: scale(1.03); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .pricing-plan h3 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .pricing-plan .price { font-size: 2.5rem; font-weight: 700; color: #0d6efd; margin-bottom: 1.5rem; }
+        .pricing-plan .price span { font-size: 1rem; font-weight: 400; color: #555; }
+        .pricing-plan ul { list-style: none; padding: 0; margin: 0 0 2rem 0; text-align: left; }
+        .pricing-plan li { margin-bottom: 0.75rem; color: #555; }
+        .pricing-plan li i { color: #28a745; margin-right: 8px; }
+        .pricing-plan .btn-select-plan { background-color: #0d6efd; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 500; text-decoration: none; display: inline-block; transition: background-color 0.3s ease; cursor: pointer; }
+        .pricing-plan .btn-select-plan:hover { background-color: #0b5ed7; }
+        .pricing-plan.featured .btn-select-plan { background-color: #28a745; }
+        .pricing-plan.featured .btn-select-plan:hover { background-color: #218838; }
+
+        /* --- ESTILOS PARA INTEGRACIONES --- */
+        .integrations-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3rem 4rem; max-width: 900px; margin: 3rem auto 0 auto; }
+        .integration-item { text-align: center; flex-basis: 150px; }
+        .integration-item img { max-height: 50px; width: auto; max-width: 100%; filter: grayscale(80%) opacity(0.7); transition: filter 0.3s ease; }
+        .integration-item:hover img { filter: grayscale(0%) opacity(1); }
+        .integration-item p { margin-top: 0.8rem; font-weight: 500; color: #555; font-size: 0.9rem; }
+        .integration-api-icon { font-size: 3rem; color: #adb5bd; margin-bottom: -0.5rem; transition: color 0.3s ease; }
+        .integration-item:hover .integration-api-icon { color: #0d6efd; }
+        .btn-outline-primary { color: #0d6efd; border-color: #0d6efd; border: 1px solid; padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; transition: all 0.3s ease; background: none; display: inline-block; margin-top: 1rem; }
+        .btn-outline-primary:hover { background-color: #0d6efd; color: white; }
+
+        /* Estilos para Centro de Ayuda (FAQ) */
+        .faq-list { max-width: 800px; margin: 3rem auto 0 auto; }
+        .faq-item { border-bottom: 1px solid #e0e0e0; margin-bottom: 1.5rem; padding-bottom: 1.5rem; }
+        .faq-question { font-weight: 600; color: #333; cursor: pointer; position: relative; padding-right: 25px; }
+        .faq-question::after { content: '+'; position: absolute; right: 0; font-size: 1.5rem; transition: transform 0.3s ease; }
+        .faq-item.active .faq-question::after { transform: rotate(45deg); }
+        .faq-answer { display: none; margin-top: 1rem; color: #555; padding-left: 1rem; border-left: 3px solid #0d6efd; }
+
+        /* Estilos para Contacto */
+        .contact-container { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; max-width: 1100px; margin: 3rem auto 0 auto; align-items: start; }
+        .contact-info p { margin-bottom: 1.5rem; font-size: 1.05rem; }
+        .contact-info i { color: #0d6efd; margin-right: 10px; width: 20px; text-align: center; }
+        .contact-form .form-group { margin-bottom: 1.5rem; }
+        .contact-form label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .contact-form .form-control { width: 95%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 1rem; }
+        .contact-form textarea.form-control { height: 120px; }
+        .contact-form .btn-submit-contact { background-color: #0d6efd; color: white; padding: 0.8rem 1.8rem; border: none; border-radius: 8px; font-weight: 500; cursor: pointer; transition: background-color 0.3s ease; }
+        .contact-form .btn-submit-contact:hover { background-color: #0b5ed7; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; display: none; }
+        .modal-container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 420px; position: relative; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h2 { margin: 0; color: #333; font-weight: 600; font-size: 1.8rem; }
+        .modal-close-btn { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #aaa; transition: color 0.2s ease; }
+        .modal-close-btn:hover { color: #333; }
+        .modal-body .form-group { margin-bottom: 1.25rem; text-align: left; }
+        .modal-body .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #555; font-size: 0.95rem; }
+        .modal-body .form-control { width: 95%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; font-family: 'Poppins', sans-serif; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .modal-body .form-control:focus { outline: none; border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1); }
+        .modal-body .btn-primary { background-color: #0d6efd; color: white; padding: 0.85rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1.05rem; font-weight: 500; width: 100%; margin-top: 1.5rem; transition: all 0.3s ease; }
+        .modal-body .btn-primary:hover { background-color: #0b5ed7; box-shadow: 0 4px 15px rgba(13, 110, 253, 0.2); }
+        .modal-body .link-login { display: block; margin-top: 1.5rem; color: #0d6efd; text-decoration: none; text-align: center; font-weight: 500; }
+        .modal-body .link-login:hover { text-decoration: underline; }
+
+        /* --- CTA Section --- */
+        .cta-section { background-color: #0d6efd; color: white; text-align: center; padding: 5rem 2rem; }
+        .cta-section h2 { font-size: 2.5rem; margin-top: 0; margin-bottom: 1rem; font-weight: 600; }
+        .cta-section p { font-size: 1.15rem; max-width: 600px; margin: 0 auto 2.5rem auto; line-height: 1.6; opacity: 0.9; }
+        .cta-section .btn-demo-cta { background: none; border: 2px solid white; color: white; padding: 0.85rem 1.75rem; border-radius: 8px; font-size: 1.05rem; cursor: pointer; font-weight: 500; margin: 0.5rem; text-decoration: none; display: inline-block; transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease; }
+        .cta-section .btn-demo-cta:hover { background-color: white; color: #0d6efd; transform: translateY(-3px); }
+
+        /* --- Footer --- */
+        .footer { background-color: #212529; color: #f8f9fa; padding: 5rem 3rem 2rem 3rem; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 3rem; align-items: start; }
+        .footer .footer-about .logo img { height: 40px; margin-bottom: 1.5rem; }
+        .footer .footer-about p { font-size: 1rem; color: #adb5bd; line-height: 1.7; max-width: 350px; }
+        .footer .footer-links h4 { color: white; margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .footer .footer-links ul { list-style: none; padding: 0; margin: 0; }
+        .footer .footer-links li { margin-bottom: 0.8rem; }
+        .footer .footer-links a { text-decoration: none; color: #adb5bd; font-size: 1rem; font-weight: 400; transition: color 0.2s ease; }
+        .footer .footer-links a:hover { color: white; text-decoration: underline; }
+        .social-icons { margin-top: 1.5rem; }
+        .social-icons a { display: inline-flex; justify-content: center; align-items: center; width: 40px; height: 40px; border-radius: 50%; background-color: #343a40; color: #adb5bd; font-size: 1rem; margin-right: 0.5rem; text-decoration: none; transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease; }
+        .social-icons a:hover { background-color: #0d6efd; color: white; transform: translateY(-2px); }
+        .footer-bottom { text-align: center; padding: 2rem 1rem; background-color: #212529; color: #adb5bd; font-size: 0.9rem; border-top: 1px solid #343a40; }
+
+        /* --- Ajustes Responsivos --- */
+        @media (max-width: 992px) { .footer { grid-template-columns: 1.5fr 1fr; } }
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem 1.5rem; }
+            .navbar .nav-actions a, .navbar .nav-actions button { padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+            .hero { padding: 4rem 1.5rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .cta-section { padding: 4rem 1.5rem; }
+            .cta-section h2 { font-size: 2rem; }
+            .footer { grid-template-columns: 1fr; padding: 3rem 1.5rem; }
+            .contact-container { grid-template-columns: 1fr; }
+        }
+         @media (max-width: 600px) { .features-grid { grid-template-columns: 1fr; } }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <img th:src="@{/images/kontrol-plus-logo.png}" alt="Kontrol+ Logo" style="height: 55px;" />
+            </div>
+            <div class="nav-actions">
+                <a th:href="@{/login}" class="btn-login">Iniciar Sesión</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>¡Dale un plus a tu inventario!</h1>
+            <p>Optimiza tu gestión de inventario, ventas y control de stock con Kontrol+. La solución integral que tu negocio necesita para crecer de manera eficiente.</p>
+            <div>
+                <button type="button" class="btn-primary" id="openModalBtnHero">Comenzar Gratis</button>
+                <a href="#contacto" class="btn-secondary">Ver Demo</a>
+            </div>
+        </section>
+
+        <section id="caracteristicas" class="content-section">
+            <h2>Características Principales</h2>
+            <p class="section-subtitle">Descubre todas las herramientas que Kontrol+ te ofrece...</p>
+            <div class="features-grid">
+                 <div class="feature-item"> <div class="feature-icon"><i class="fas fa-boxes"></i></div> <h3>Gestión de Inventario</h3> <p>Control total sobre tu stock...</p> </div>
+                 <div class="feature-item"> <div class="feature-icon"><i class="fas fa-cash-register"></i></div> <h3>Punto de Venta (POS)</h3> <p>Interfaz rápida e intuitiva...</p> </div>
+                 <div class="feature-item"> <div class="feature-icon"><i class="fas fa-chart-line"></i></div> <h3>Reportes y Análisis</h3> <p>Visualiza el rendimiento...</p> </div>
+                 <div class="feature-item"> <div class="feature-icon"><i class="fas fa-truck"></i></div> <h3>Gestión de Compras</h3> <p>Controla tus órdenes de compra...</p> </div>
+                 <div class="feature-item"> <div class="feature-icon"><i class="fas fa-users"></i></div> <h3>Módulo de Clientes</h3> <p>Gestiona la información...</p> </div>
+                 <div class="feature-item"> <div class="feature-icon"><i class="fas fa-cogs"></i></div> <h3>Configuración Flexible</h3> <p>Adapta el sistema...</p> </div>
+            </div>
+        </section>
+
+        <section id="precios" class="content-section bg-light">
+            <h2>Planes Flexibles para tu Negocio</h2>
+            <p class="section-subtitle">Elige el plan que mejor se adapte a tus necesidades y escala a medida que creces.</p>
+            <div class="pricing-grid">
+                <div class="pricing-plan">
+                    <h3>Básico</h3> <div class="price">$29<span>/mes</span></div>
+                    <ul> <li><i class="fas fa-check"></i> Gestión de Productos</li> <li><i class="fas fa-check"></i> Punto de Venta (POS)</li> <li><i class="fas fa-check"></i> Reportes Básicos</li> <li><i class="fas fa-check"></i> 1 Usuario</li> </ul>
+                    <button type="button" class="btn-select-plan" onclick="openModal()">Seleccionar Plan</button>
+                </div>
+                <div class="pricing-plan featured">
+                    <h3>Profesional</h3> <div class="price">$79<span>/mes</span></div>
+                    <ul> <li><i class="fas fa-check"></i> Todo lo del plan Básico</li> <li><i class="fas fa-check"></i> Gestión de Compras y Proveedores</li> <li><i class="fas fa-check"></i> Módulo de Clientes</li> <li><i class="fas fa-check"></i> Reportes Avanzados</li> <li><i class="fas fa-check"></i> 5 Usuarios</li> </ul>
+                     <button type="button" class="btn-select-plan" onclick="openModal()">Seleccionar Plan</button>
+                </div>
+                <div class="pricing-plan">
+                    <h3>Empresarial</h3> <div class="price">$149<span>/mes</span></div>
+                    <ul> <li><i class="fas fa-check"></i> Todo lo del plan Profesional</li> <li><i class="fas fa-check"></i> Predicciones de Inventario</li> <li><i class="fas fa-check"></i> Integraciones API</li> <li><i class="fas fa-check"></i> Soporte Prioritario</li> <li><i class="fas fa-check"></i> Usuarios Ilimitados</li> </ul>
+                    <a href="#contacto" class="btn-select-plan">Contactar Ventas</a>
+                </div>
+            </div>
+             <p class="text-center mt-4"><small>* Precios en USD. Considera ofrecer precios en COP.</small></p>
+        </section>
+
+        <section id="integraciones" class="content-section">
+            <h2>Integra Kontrol+ con tus Herramientas Favoritas</h2>
+            <p class="section-subtitle">Conecta Kontrol+ con las plataformas que ya utilizas para sincronizar datos y potenciar tu flujo de trabajo.</p>
+            <div class="integrations-grid">
+                <div class="integration-item">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Shopify_logo_2018.svg/1024px-Shopify_logo_2018.svg.png" alt="Logo Shopify">
+                    <p>Shopify</p>
+                </div>
+                <div class="integration-item">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/WooCommerce_logo.svg/1024px-WooCommerce_logo.svg.png" alt="Logo WooCommerce">
+                    <p>WooCommerce</p>
+                </div>
+                <div class="integration-item">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/QuickBooks_logo_2021.svg/1024px-QuickBooks_logo_2021.svg.png" alt="Logo QuickBooks">
+                    <p>QuickBooks</p>
+                </div>
+                <div class="integration-item">
+                    <img src="https://placehold.co/150x60/EEE/333/?text=Siigo" alt="Logo Siigo">
+                    <p>Siigo</p>
+                </div>
+                 <div class="integration-item">
+                    <div class="integration-api-icon"><i class="fas fa-code"></i></div>
+                    <p>API Propia</p>
+                </div>
+            </div>
+             <p class="text-center mt-4">
+                <a href="#contacto" class="btn btn-outline-primary">Ver todas o solicitar una nueva</a>
+            </p>
+        </section>
+
+        <section id="centro-ayuda" class="content-section bg-light">
+            <h2>Preguntas Frecuentes</h2>
+            <p class="section-subtitle">Encuentra respuestas rápidas a las dudas más comunes sobre Kontrol+.</p>
+            <div class="faq-list">
+                <div class="faq-item"> <div class="faq-question">¿Qué necesito para empezar a usar Kontrol+?</div> <div class="faq-answer">Solo necesitas una conexión a internet...</div> </div>
+                <div class="faq-item"> <div class="faq-question">¿Mis datos están seguros?</div> <div class="faq-answer">Absolutamente. Utilizamos encriptación...</div> </div>
+                <div class="faq-item"> <div class="faq-question">¿Puedo cancelar mi suscripción en cualquier momento?</div> <div class="faq-answer">Sí, puedes cancelar tu suscripción mensual...</div> </div>
+                 <div class="faq-item"> <div class="faq-question">¿Ofrecen soporte técnico?</div> <div class="faq-answer">¡Claro! Todos nuestros planes incluyen soporte por email...</div> </div>
+            </div>
+        </section>
+
+        <section id="contacto" class="content-section">
+            <h2>Ponte en Contacto</h2>
+            <p class="section-subtitle">¿Tienes preguntas, necesitas una demo personalizada o quieres hablar sobre el plan Empresarial? Nuestro equipo está listo para ayudarte.</p>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Información de Contacto</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Calle Falsa 123, Bogotá, Colombia</p>
+                    <p><i class="fas fa-phone"></i> +57 (300) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> ventas@kontrolplus.com</p>
+                    <p><i class="fas fa-headset"></i> soporte@kontrolplus.com</p>
+                    <p><strong>Horario de Atención:</strong> Lunes a Viernes, 8:30 AM - 5:30 PM (COT)</p>
+                </div>
+                <div class="contact-form">
+                    <h3>Envíanos un Mensaje</h3>
+                    <form action="#" method="post" id="contactForm">
+                        <div class="form-group"> <label for="contactName">Nombre Completo</label> <input type="text" id="contactName" name="name" class="form-control" required> </div>
+                        <div class="form-group"> <label for="contactEmail">Email</label> <input type="email" id="contactEmail" name="email" class="form-control" required> </div>
+                        <div class="form-group"> <label for="contactSubject">Asunto</label> <input type="text" id="contactSubject" name="subject" class="form-control" placeholder="Ej: Solicitud de Demo, Consulta Plan Empresarial"> </div>
+                        <div class="form-group"> <label for="contactMessage">Mensaje</label> <textarea id="contactMessage" name="message" class="form-control" rows="4" required></textarea> </div>
+                        <button type="submit" class="btn-submit-contact">Enviar Mensaje</button>
+                    </form>
+                    <div id="contactFormStatus" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <h2>¿Listo para optimizar tu inventario?</h2>
+            <p>Únete a miles de empresas que ya confían en Kontrol+...</p>
+            <div>
+                 <a th:href="@{/demo/start}" class="btn-demo-cta">Solicitar Demo</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-about">
+             <div class="logo"><img th:src="@{/images/kontrol-plus-logo.png}" alt="Kontrol+ Logo" /></div>
+            <p>La solución integral para la gestión de inventario...</p>
+            <div class="social-icons">
+                <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-links">
+            <h4>Producto</h4>
+            <ul>
+                <li><a href="#caracteristicas">Características</a></li>
+                <li><a href="#precios">Precios</a></li>
+                <li><a href="#integraciones">Integraciones</a></li>
+                <li><a th:href="@{/api-docs}" target="_blank">API</a></li>
+            </ul>
+        </div>
+        <div class="footer-links">
+            <h4>Soporte</h4>
+            <ul>
+                <li><a href="#centro-ayuda">Centro de Ayuda</a></li>
+                <li><a th:href="@{/docs}" target="_blank">Documentación</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+            </ul>
+        </div>
+    </footer>
+    <div class="footer-bottom">
+        <p>&copy; <span th:text="${#dates.year(#dates.createNow())}">2025</span> Kontrol+. Todos los derechos reservados.</p>
+    </div>
+
+
+    <div class="modal-overlay" id="registrationModal">
+          <div class="modal-container">
+            <div class="modal-header">
+                <h2>Registrar Usuario</h2>
+                <button type="button" class="modal-close-btn" id="closeModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <form th:action="@{/register}" th:object="${usuario}" method="post">
+                    <div class="form-group"> <label for="modalNombreCompleto">Nombre Completo</label> <input type="text" id="modalNombreCompleto" th:field="*{nombreCompleto}" class="form-control" placeholder="Tu nombre completo" required /> </div>
+                    <div class="form-group"> <label for="modalEmail">Email</label> <input type="email" id="modalEmail" th:field="*{email}" class="form-control" placeholder="tu@email.com" required /> </div>
+                    <div class="form-group"> <label for="modalUsername">Username</label> <input type="text" id="modalUsername" th:field="*{username}" class="form-control" placeholder="Elige un username" required /> </div>
+                    <div class="form-group"> <label for="modalPassword">Contraseña</label> <input type="password" id="modalPassword" th:field="*{password}" class="form-control" placeholder="•••••" required /> </div>
+                    <button type="submit" class="btn-primary">Crear Cuenta</button>
+                    <a th:href="@{/login}" class="link-login">¿Ya tienes cuenta? Inicia sesión aquí</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/webjars/jquery/3.5.1/jquery.min.js}"></script>
+    <script>
+        // --- Script para Modal ---
+        const modal = document.getElementById('registrationModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const openModalBtnHero = document.getElementById('openModalBtnHero'); // Botón "Comenzar Gratis"
+        // Botones "Seleccionar Plan" en precios que también abren el modal
+        const openModalBtnsPricing = document.querySelectorAll('.pricing-plan .btn-select-plan[onclick="openModal()"]');
+
+        const openModal = () => { if(modal) modal.style.display = 'flex'; };
+        const closeModal = () => { if(modal) modal.style.display = 'none'; };
+
+        if(openModalBtnHero) openModalBtnHero.onclick = openModal;
+        if(closeModalBtn) closeModalBtn.onclick = closeModal;
+        window.onclick = (event) => { if (event.target == modal) closeModal(); };
+        // Añadir listener a los botones de precios
+        openModalBtnsPricing.forEach(btn => { btn.onclick = openModal; });
+
+        // --- Script para FAQ ---
+        $(document).ready(function() {
+            $('.faq-question').on('click', function() {
+                var answer = $(this).next('.faq-answer');
+                var item = $(this).closest('.faq-item');
+                $('.faq-answer').not(answer).slideUp(300);
+                $('.faq-item').not(item).removeClass('active');
+                answer.slideToggle(300);
+                item.toggleClass('active');
+            });
+        });
+    </script>
+
+</body>
+</html>
